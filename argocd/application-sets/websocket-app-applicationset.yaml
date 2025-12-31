@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: ws-application
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - env: development
+            namespace: ws-application-dev
+          - env: staging
+            namespace: ws-application-staging
+          - env: prod
+            namespace: ws-application-prod
+
+  template:
+    metadata:
+      name: "ws-application-{{env}}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/Meru45/ops.git
+        targetRevision: HEAD
+        path: helm/charts/ws-application
+        helm:
+          valueFiles:
+            - ../../values/ws-application/values-{{env}}.yaml
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
