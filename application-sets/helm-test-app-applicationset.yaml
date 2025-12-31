@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: helm-argocd-gitops-appset
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - env: development
+          - env: staging
+          - env: prod
+
+  template:
+    metadata:
+      name: "helm-argocd-gitops-app-{{env}}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/Meru45/ops.git
+        targetRevision: HEAD
+        path: helm/charts/helm-test-app
+        helm:
+          valueFiles:
+            - ../../values/helm-test-app/values-{{env}}.yaml
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "default"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=false
+          - ApplyOutOfSyncOnly=true
+          - ServerSideApply=true
+          - PruneLast=true
+          - RespectIgnoreDifferences=true
+        retry:
+          limit: 10
+          backoff:
+            duration: 5s
+            maxDuration: 3m0s
+            factor: 2
