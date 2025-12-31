@@ -32,8 +32,8 @@ service:
 configmap:
   data:
     port: 4000
-    user_name: Mayur
-    email: mayur@development.scogo.ai
+    user_name: meru45
+    email: mayur@development.scogo.in
 
 # Secret data (base64 encoded)
 secrets:
